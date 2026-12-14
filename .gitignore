@@ -1,0 +1,41 @@
+# ── Node ──────────────────────────────────────────
+node_modules/
+dist/
+build/
+
+# ── Ambiente (NUNCA commitar .env com segredos) ───
+.env
+.env.local
+.env.*.local
+
+# ── Prisma ────────────────────────────────────────
+# Migrations geradas localmente (commitar em projetos reais)
+# prisma/migrations/
+
+# ── Logs ─────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── OS ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor ───────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ── Coverage / Testes ─────────────────────────────
+coverage/
+.nyc_output/
+
+# ── Cache ────────────────────────────────────────
+.cache/
+.parcel-cache/
