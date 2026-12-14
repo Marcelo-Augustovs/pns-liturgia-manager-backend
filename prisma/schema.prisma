@@ -1,0 +1,228 @@
+// prisma/schema.prisma
+// ============================================================
+// PNS Liturgia Manager — Schema do Banco de Dados
+// Versão: 1.0.0
+//
+// MAPEAMENTO COMPLETO com o frontend (pnsf-liturgia-manager):
+//   - ItemAlfaia     → model Alfaia
+//   - ItemToalha     → model Toalha
+//   - ItemParamento  → model Paramento
+//   - ItemVasoSagrado → model VasoSagrado
+//   - ItemConsumivel → model Consumivel
+//   - ItemDecoracao  → model Decoracao
+//   - User           → model User (gestão de acesso)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ─────────────────────────────────────────────────────────────────────
+
+// Roles de acesso ao sistema
+enum UserRole {
+  ADMIN      // Acesso total
+  SACRISTA   // Leitura e escrita no inventário
+  VISITANTE  // Somente leitura
+}
+
+// ── Modelo: User ──────────────────────────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(SACRISTA)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+// ── Modelo: Alfaia ─────────────────────────────────────────────────────────────
+// Corresponde a: ItemAlfaia (src/types/sacristia.ts)
+// Tipos: Sanguíneo | Corporal | Pala | Manustérgio
+// Etapas: uso | agua1 | agua2 | agua3 | passar | guardada
+model Alfaia {
+  id         String   @id @default(cuid())
+  codigo     String   @unique
+  nome        String   @db.VarChar(255)
+  tipo        String   // 'Sanguíneo' | 'Corporal' | 'Pala' | 'Manustérgio'
+  etapaLavagem String  // 'uso' | 'agua1' | 'agua2' | 'agua3' | 'passar' | 'guardada'
+  localizacao String   @db.VarChar(255)
+  imagem      String?  @db.LongText
+
+  // ── Campos do modal de detalhes (ItemInventario) ─────────────────────────
+  descricao           String? @db.Text
+  historia            String? @db.Text
+  simbolismoLiturgico String? @db.Text
+  material            String? @db.VarChar(255)
+  codigoPatrimonial   String?
+  dataAquisicao       String?
+  responsavel         String?
+
+  observacao String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([tipo])
+  @@index([etapaLavagem])
+  @@map("alfaias")
+}
+
+// ── Modelo: Toalha ─────────────────────────────────────────────────────────────
+// Corresponde a: ItemToalha (src/types/sacristia.ts)
+// Tipos: 'Toalhas do Altar' | 'Toalhas do Santíssimo' | 'Toalhas da Comunhão' | 'Pálio/Conopéu'
+// Status: em_uso | aguardando_lavagem | passar | guardada | em_manutencao
+model Toalha {
+  id          String  @id @default(cuid())
+  codigo      String  @unique
+  nome         String  @db.VarChar(255)
+  tipo         String  // ItemToalha.tipo
+  status       String  // ItemToalha.status
+  corLiturgica String?
+  localizacao  String  @db.VarChar(255)
+  imagem       String? @db.LongText
+
+  // ── Campos do modal de detalhes ─────────────────────────────────────────
+  descricao           String? @db.Text
+  historia            String? @db.Text
+  simbolismoLiturgico String? @db.Text
+  material            String? @db.VarChar(255)
+  codigoPatrimonial   String?
+  dataAquisicao       String?
+  responsavel         String?
+
+  observacao String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([status])
+  @@index([tipo])
+  @@map("toalhas")
+}
+
+// ── Modelo: Paramento ──────────────────────────────────────────────────────────
+// Corresponde a: ItemParamento (src/types/sacristia.ts)
+// Tipos: 'Véu de Cálice' | 'Casula' | 'Alva' | 'Estola' | 'Capa de Asperges'
+// Cores: Verde | Roxo | Branco | Vermelho | Rosa | Dourado
+// Status: em_uso | guardado | em_manutencao | lavanderia
+model Paramento {
+  id           String  @id @default(cuid())
+  codigo       String  @unique
+  nome         String  @db.VarChar(255)
+  tipo         String  // ItemParamento.tipo
+  corLiturgica String  // ItemParamento.corLiturgica
+  status       String  // ItemParamento.status
+  localizacao  String  @db.VarChar(255)
+  imagem       String? @db.LongText
+
+  // ── Campos do modal de detalhes ─────────────────────────────────────────
+  descricao           String? @db.Text
+  historia            String? @db.Text
+  simbolismoLiturgico String? @db.Text
+  material            String? @db.VarChar(255)
+  codigoPatrimonial   String?
+  dataAquisicao       String?
+  responsavel         String?
+
+  observacao String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([status])
+  @@index([corLiturgica])
+  @@index([tipo])
+  @@map("paramentos")
+}
+
+// ── Modelo: VasoSagrado ────────────────────────────────────────────────────────
+// Corresponde a: ItemVasoSagrado (src/types/sacristia.ts)
+// Tipos: 'Cálice' | 'Patena' | 'Âmbula (Cibório)' | 'Galhetas' | 'Custódia/Ostensório' | 'Teca'
+// Status: em_uso | guardado | em_manutencao | higienizacao
+model VasoSagrado {
+  id          String  @id @default(cuid())
+  codigo      String  @unique
+  nome        String  @db.VarChar(255)
+  tipo        String  // ItemVasoSagrado.tipo
+  material    String  @db.VarChar(255)
+  status      String  // ItemVasoSagrado.status
+  localizacao String  @db.VarChar(255)
+  imagem      String? @db.LongText
+
+  // ── Campos do modal de detalhes (mapeados de vasos.ts do frontend) ───────
+  descricao           String? @db.Text
+  historia            String? @db.Text
+  simbolismoLiturgico String? @db.Text
+  codigoPatrimonial   String?
+  dataAquisicao       String?
+  responsavel         String?
+
+  observacao String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([status])
+  @@index([tipo])
+  @@map("vasos_sagrados")
+}
+
+// ── Modelo: Consumivel ─────────────────────────────────────────────────────────
+// Corresponde a: ItemConsumivel (src/types/sacristia.ts)
+// Tipos: hostias | vinho | incenso | carvao
+// Unidades: unidades | garrafas | gramas
+model Consumivel {
+  id                   String   @id @default(cuid())
+  nome                     String   @db.VarChar(255)
+  tipo                     String   // ItemConsumivel.tipo
+  quantidadeAtual          Float    // Float para suportar frações (ex: 0.33 garrafas)
+  unidadeMedida            String   // ItemConsumivel.unidadeMedida
+  capacidadeMaxima         Float
+  taxaConsumoPorDia        Float?   // Opcional — campo taxaConsumoPorDia?
+  taxaConsumoPorCelebracao Float
+  alertaMinimo             Float
+  imagem                   String?  @db.LongText
+  observacao               String?  @db.Text
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @default(now())
+
+  @@index([tipo])
+  @@map("consumiveis")
+}
+
+// ── Modelo: Decoracao ──────────────────────────────────────────────────────────
+// Corresponde a: ItemDecoracao (src/types/sacristia.ts)
+// Tipos: 'Tapete' | 'Suporte' | 'Banquinho' | 'Quadro Sacro' | 'Imagem Sacra' | 'Castiçal'
+// Status: em_uso | guardado | em_manutencao
+model Decoracao {
+  id          String  @id @default(cuid())
+  codigo      String  @unique
+  nome        String  @db.VarChar(255)
+  tipo        String  // ItemDecoracao.tipo
+  status      String  // ItemDecoracao.status
+  localizacao String  @db.VarChar(255)
+  imagem      String? @db.LongText
+
+  // ── Campos do modal de detalhes ─────────────────────────────────────────
+  descricao           String? @db.Text
+  historia            String? @db.Text
+  simbolismoLiturgico String? @db.Text
+  material            String? @db.VarChar(255)
+  codigoPatrimonial   String?
+  dataAquisicao       String?
+  responsavel         String?
+
+  observacao String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([status])
+  @@index([tipo])
+  @@map("decoracoes")
+}
